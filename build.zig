@@ -41,6 +41,7 @@ pub fn build(b: *std.Build) void {
         .target = target,
     });
 
+
     // Here we define an executable. An executable needs to have a root module
     // which needs to expose a `main` function. While we could add a main function
     // to the module defined above, it's sometimes preferable to split business
@@ -82,6 +83,19 @@ pub fn build(b: *std.Build) void {
             },
         }),
     });
+    
+    // 1. Get the official raylib dependency
+    const raylib_dep = b.dependency("raylib", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    // 2. Link the C library artifact
+    const raylib_lib = raylib_dep.artifact("raylib");
+    exe.linkLibrary(raylib_lib);
+    
+    // 3. Add the include path so @cInclude("raylib.h") works
+    //    Raylib's headers are in the "src" directory of the repo
+    exe.addIncludePath(raylib_dep.path("src"));
 
     // This declares intent for the executable to be installed into the
     // install prefix when running `zig build` (i.e. when executing the default
